@@ -8,7 +8,7 @@ npm start  # Configure the secrets described below in the server environment fir
 npm test
 ```
 
-The public Morgath landing page is available at `/`; the authenticated discovery dashboard is at `/app`.
+The public Morgath landing page is available at `/`; the authenticated discovery dashboard is at `/app`. The hero uses a pre-rendered muted loop with a still-image fallback, a pause control, and reduced-motion support. To regenerate the video, run `scripts/render-hero-video.py` with the optional Python packages Pillow and imageio-ffmpeg installed; those packages are not required to run the app.
 
 ## Accounts and security setup
 

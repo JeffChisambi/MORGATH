@@ -21,7 +21,7 @@ const cookieName=secure?'__Host-prospect_session':'prospect_session',challengeNa
  const maxRequests=limit(env.MAX_GOOGLE_REQUESTS_PER_SEARCH,6),monthlyLimit=limit(env.MAX_GOOGLE_REQUESTS_PER_MONTH,100),places=createPlaces({key,maxRequests,monthlyLimit});
  let enrichments=0,activeEnrichments=0;const enrichmentLimit=limit(env.MAX_ENRICHMENTS_PER_PROCESS,25);
  const throttle=(req,scope='login',max=10)=>auth.rate(scope,req.socket.remoteAddress||'unknown',max);
- const files={'/':'public/landing.html','/app':'public/index.html','/landing.css':'public/landing.css','/landing.js':'public/landing.js','/hero-atmosphere.png':'public/hero-atmosphere.png','/login':'public/login.html','/login.js':'public/login.js','/app.js':'public/app.js','/style.css':'public/style.css','/qualification.js':'src/qualification.js','/leads.js':'src/leads.js','/insights.js':'src/insights.js'};
+ const files={'/':'public/landing.html','/app':'public/index.html','/landing.css':'public/landing.css','/landing.js':'public/landing.js','/hero-atmosphere.png':'public/hero-atmosphere.png','/hero-motion.mp4':'public/hero-motion.mp4','/login':'public/login.html','/login.js':'public/login.js','/app.js':'public/app.js','/style.css':'public/style.css','/qualification.js':'src/qualification.js','/leads.js':'src/leads.js','/insights.js':'src/insights.js'};
  const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost'),path=url.pathname,token=cookieValue(req,cookieName),user=auth.session(token);
   if(req.method!=='GET'&&!sameOrigin(req,secure))return json(res,403,{error:'A same-origin request is required.'});
   if(path==='/api/auth/setup'&&req.method==='GET')return json(res,200,{configured:auth.configured()});
@@ -54,8 +54,14 @@ const cookieName=secure?'__Host-prospect_session':'prospect_session',challengeNa
   if(path==='/app'&&!user){res.writeHead(302,{Location:'/login','Cache-Control':'no-store'});return res.end()}
   if(path==='/login'&&user){res.writeHead(302,{Location:'/app','Cache-Control':'no-store'});return res.end()}
   if(!files[path])return json(res,404,{error:'Not found.'});
-  if(!user&&!['/','/login','/login.js','/style.css','/landing.css','/landing.js','/hero-atmosphere.png'].includes(path))return json(res,401,{error:'Sign in required.'});
-  const data=await readFile(files[path]);res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.png')?'image/png':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(data);
+  if(!user&&!['/','/login','/login.js','/style.css','/landing.css','/landing.js','/hero-atmosphere.png','/hero-motion.mp4'].includes(path))return json(res,401,{error:'Sign in required.'});
+  const data=await readFile(files[path]);
+  if(path==='/hero-motion.mp4'){
+   const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+   if(req.headers.range){const match=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);if(!match||(!match[1]&&!match[2])){res.writeHead(416,{...headers,'Content-Range':`bytes */${data.length}`});return res.end()}let start,end;if(!match[1]){const length=Number(match[2]);start=Math.max(data.length-length,0);end=data.length-1}else{start=Number(match[1]);end=match[2]?Math.min(Number(match[2]),data.length-1):data.length-1}if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=data.length||start>end){res.writeHead(416,{...headers,'Content-Range':`bytes */${data.length}`});return res.end()}res.writeHead(206,{...headers,'Content-Range':`bytes ${start}-${end}/${data.length}`,'Content-Length':end-start+1});return res.end(data.subarray(start,end+1))}
+   res.writeHead(200,{...headers,'Content-Length':data.length});return res.end(data);
+  }
+  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.png')?'image/png':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(data);
  }catch(error){json(res,400,{error:error.message||'Unexpected error.'})}});
  server.headersTimeout=15000;server.requestTimeout=30000;
  return {server,auth};
