@@ -8,6 +8,8 @@ npm start  # Configure the secrets described below in the server environment fir
 npm test
 ```
 
+The public Morgath landing page is available at `/`; the authenticated discovery dashboard is at `/app`.
+
 ## Accounts and security setup
 
 On the first startup with an empty accounts database, set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` of at least 12 characters using a private deployment secret mechanism. Never commit these values or send them in chat. The app creates the first administrator once; later changes to those environment variables do not change the account. After initialization, remove the bootstrap password from the server environment and restart. Administrators can create, disable, enable and change the role or password of accounts in Settings. Members can use discovery but cannot manage accounts. Password changes and resets revoke the affected user's sessions. The last active administrator cannot be disabled or demoted.
