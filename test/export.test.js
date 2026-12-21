@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {unzipSync,strFromU8} from 'fflate';import {exportLeads} from '../src/export.js';
+test('xlsx is a valid zip of inline strings, not formulas',async()=>{const b=await exportLeads('xlsx',{leads:[{id:'123',notes:'=1+2 & <x>'}],fields:['id','notes']});const zip=unzipSync(b);const xml=strFromU8(zip['xl/worksheets/sheet1.xml']);assert.match(xml,/=1\+2 &amp; &lt;x&gt;/);assert.doesNotMatch(xml,/<f>/)});
+test('pdf renders and rejects unknown fields',async()=>{const b=await exportLeads('pdf',{leads:[{id:'abc'}],fields:['id']});assert.equal(b.subarray(0,5).toString(),'%PDF-');await assert.rejects(exportLeads('pdf',{leads:[],fields:['unknown']}),/valid fields/)});
