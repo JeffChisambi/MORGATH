@@ -66,4 +66,4 @@ const cookieName=secure?'__Host-prospect_session':'prospect_session',challengeNa
  server.headersTimeout=15000;server.requestTimeout=30000;
  return {server,auth};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const {server}=await createApplication();const port=Number(process.env.PORT||3000);server.listen(port,'0.0.0.0',()=>console.log(`Prospect running on ${port}`));}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{process.loadEnvFile?.()}catch{}const {server}=await createApplication();const port=Number(process.env.PORT||3000);server.listen(port,'0.0.0.0',()=>console.log(`Prospect running on ${port}`));}
